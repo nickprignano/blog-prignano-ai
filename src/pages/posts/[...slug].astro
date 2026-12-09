@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths } from "astro";
 import { render } from "astro:content";
-import { getImage } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import Base from "../../layouts/Base.astro";
 import Comments from "../../components/Comments.astro";
 import { artFor, formatDate, getPosts, readingMinutes, type Post } from "../../lib/posts";
@@ -28,7 +28,13 @@ const card = image
 >
   <article class="post">
     <header class="post-banner">
-      <line-art seed={art.seed} hue={art.hue} art-style={art.style} track=".post-banner" />
+      {
+        image ? (
+          <Image class="post-image" src={image} alt="" widths={[800, 1200, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
+        ) : (
+          <line-art seed={art.seed} hue={art.hue} art-style={art.style} track=".post-banner" />
+        )
+      }
       <div class="post-head">
         <p class="meta">
           <time datetime={date.toISOString()}>{formatDate(date)}</time>

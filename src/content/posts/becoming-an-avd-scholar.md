@@ -6,8 +6,6 @@ tags: [avd-ops, research, euc]
 image: ./becoming-an-avd-scholar/banner.png
 ---
 
-![An open book drawn in glowing orange lines, its pages rising into a line chart of data points, between blue networks of desktops and servers](./becoming-an-avd-scholar/banner.png)
-
 avd-ops started as one landing zone repo. It's now a family of nine public repos, and somewhere along the way it stopped being a toolkit to me and turned into a question I want to answer properly.
 
 So I'm changing how I work on it. From here on, I'm treating avd-ops as a research program, with the kind of rigor you'd expect from a PhD. I'm serious about pursuing this at an academic level.

@@ -34,13 +34,17 @@ deploys it whenever something is merged to `main`.
    | `updated`     | no       | `YYYY-MM-DD`, shown as "Updated" on the post.                              |
    | `tags`        | no       | Lowercase, hyphens for spaces: `azure-virtual-desktop`, not `Azure VD`.    |
    | `draft`       | no       | `true` keeps the post off the live site; it still shows in `npm run dev`.  |
-   | `image`       | no       | Social card image, relative to the post: `./fslogix-sizing/card.png`. Cropped to 1200x630. Without it, the card is generated. |
+   | `image`       | no       | The post's banner image, relative to the post: `./fslogix-sizing/banner.png`. It replaces the line art at the top of the post and on the home page card, and is cropped to 1200x630 for the social card. Without it, the post gets line art and a generated card. Don't also put it in the post body. |
 
-4. Open a pull request. The **Build** check fails if the front matter is
+4. Add the banner image. Generate it with ElevenLabs (16:9) in the same step
+   as writing the post, not after it's published, save it as
+   `src/content/posts/<file-name>/banner.png` with its metadata stripped, and
+   set `image:` to it. The image is the banner; leave it out of the post body.
+5. Open a pull request. The **Build** check fails if the front matter is
    missing or malformed, so a broken post can't reach the live site. Cloudflare
    also posts a preview link for the branch, if preview builds are on (see
    below).
-5. Merge. The post is live a minute or two later.
+6. Merge. The post is live a minute or two later.
 
 ### Writing tips
 
@@ -48,7 +52,7 @@ deploys it whenever something is merged to `main`.
   ` ```bash `, ` ```json `, ` ```yaml `. Every code block gets a Copy button.
 - Put images next to the post, e.g. `src/content/posts/fslogix-sizing/diagram.png`,
   and reference them relatively: `![Diagram](./fslogix-sizing/diagram.png)`.
-- The LinkedIn preview image is generated from the title, date and tags. Check
+- Without an `image`, the LinkedIn preview image is generated from the title, date and tags. Check
   it at `/og/posts/<file-name>.png` in a preview build.
 - First tag sets the color of the post's line art. Colors for common tags are
   in `TAG_HUES` in `src/site.ts`.
