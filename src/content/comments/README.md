@@ -1,6 +1,8 @@
 # Published comments
 
-One JSON file per post, named after the post: `stay-human.json` holds the comments shown under `/posts/stay-human/`. Comments are never published automatically. Each one is emailed to Nick, and the email ends with the entry to paste into this file. Add `"reply"` to answer publicly.
+Comments are never published automatically. Each one is emailed to Nick with Approve, Reply publicly and Reject links. Approving from the email keeps the comment on prignano.ai's Worker, and each post page loads those in the browser, so nothing lands in this folder.
+
+This folder is the fallback: one JSON file per post, named after the post, so `stay-human.json` holds comments built into `/posts/stay-human/`. The email ends with the entry to paste into this file. Add `"reply"` to answer publicly.
 
 ```json
 {
