@@ -98,6 +98,10 @@ notes, run it locally against your branch:
 ANTHROPIC_API_KEY=... POST_REVIEW_CONTEXT="..." npm run post-review
 ```
 
+## Comments
+
+Each post ends with a comment form. It posts to prignano.ai's Worker (`commentEndpoint` in `src/site.ts`), which screens the comment for spam the same way as the prignano.ai contact form and emails it to Nick. Nothing is published automatically. To show a comment, add the entry from the email to `src/content/comments/<post>.json` (format in `src/content/comments/README.md`), optionally with a `"reply"`, and merge. Commenters' email addresses never go in this repo. Clearing `turnstileSiteKey` in `src/site.ts` hides the form.
+
 ## Run it locally
 
 Needs Node 22 or newer.
