@@ -14,7 +14,8 @@ body { line-height: 1.6; }
 
 .ph-header { padding: clamp(14px, 3vh, 32px) 0 clamp(12px, 2.5vh, 28px); }
 
-/* Line art: dark canvas, same as the project images on prignano.ai. */
+/* Line art in the home, tag, About and 404 headers: dark canvas, same as the
+   project images on prignano.ai. Posts use their own image. */
 line-art { display: block; position: absolute; inset: 0; background: var(--art-bg); }
 line-art canvas { display: block; width: 100%; height: 100%; }
 .post-image { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--art-bg); }
@@ -27,8 +28,8 @@ line-art canvas { display: block; width: 100%; height: 100%; }
   background: linear-gradient(180deg, rgb(8 11 16 / 0) 35%, rgb(8 11 16 / 0.75) 100%);
   pointer-events: none;
 }
-/* A post's own image is busier than line art, so shade more of it. */
-.post-banner:has(.post-image)::after {
+/* A post's image is busier than line art, so shade more of it. */
+.post-banner::after {
   background: linear-gradient(180deg, rgb(8 11 16 / 0.1) 0%, rgb(8 11 16 / 0.55) 45%, rgb(8 11 16 / 0.85) 100%);
 }
 

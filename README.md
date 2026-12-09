@@ -21,6 +21,7 @@ deploys it whenever something is merged to `main`.
    description: "One or two sentences. Shown on the home page, in search results and in LinkedIn previews."
    date: 2026-10-20
    tags: [avd, fslogix]
+   image: ./fslogix-sizing/banner.png
    ---
 
    The post starts here.
@@ -34,9 +35,9 @@ deploys it whenever something is merged to `main`.
    | `updated`     | no       | `YYYY-MM-DD`, shown as "Updated" on the post.                              |
    | `tags`        | no       | Lowercase, hyphens for spaces: `azure-virtual-desktop`, not `Azure VD`.    |
    | `draft`       | no       | `true` keeps the post off the live site; it still shows in `npm run dev`.  |
-   | `image`       | no       | The post's banner image, relative to the post: `./fslogix-sizing/banner.png`. It replaces the line art at the top of the post and on the home page card, and is cropped to 1200x630 for the social card. Without it, the post gets line art and a generated card. Don't also put it in the post body. |
+   | `image`       | yes      | The post's art, relative to the post: `./fslogix-sizing/banner.png`. It's the banner at the top of the post and the home page card, and is cropped to 1200x630 for the social card. The build fails without it. Don't also put it in the post body. |
 
-4. Add the banner image. Generate it with ElevenLabs (16:9) in the same step
+4. Add the banner image. Generate it with ElevenLabs or another image generator (16:9) in the same step
    as writing the post, not after it's published, save it as
    `src/content/posts/<file-name>/banner.png` with its metadata stripped, and
    set `image:` to it. The image is the banner; leave it out of the post body.
@@ -52,10 +53,6 @@ deploys it whenever something is merged to `main`.
   ` ```bash `, ` ```json `, ` ```yaml `. Every code block gets a Copy button.
 - Put images next to the post, e.g. `src/content/posts/fslogix-sizing/diagram.png`,
   and reference them relatively: `![Diagram](./fslogix-sizing/diagram.png)`.
-- Without an `image`, the LinkedIn preview image is generated from the title, date and tags. Check
-  it at `/og/posts/<file-name>.png` in a preview build.
-- First tag sets the color of the post's line art. Colors for common tags are
-  in `TAG_HUES` in `src/site.ts`.
 
 ### Before you publish
 
@@ -123,10 +120,10 @@ npm run preview  # serves dist/
 | ---------------------------- | ----------------------------------------------------------- |
 | `src/content/posts/`         | Posts                                                       |
 | `src/content.config.ts`      | Front matter rules                                          |
-| `src/site.ts`                | Site title, description, links, posts per page, tag colors |
+| `src/site.ts`                | Site title, description, links, posts per page, tag page colors |
 | `src/pages/about.astro`      | About page                                                  |
-| `src/scripts/line-art.ts`    | The animated line art (same family as prignano.ai)          |
-| `src/lib/og.ts`              | LinkedIn / Open Graph preview images                        |
+| `src/scripts/line-art.ts`    | The animated line art in the home, tag, About and 404 headers (same family as prignano.ai) |
+| `src/lib/og.ts`              | LinkedIn / Open Graph preview image for pages that aren't posts |
 | `src/styles/global.css`      | The blog's layout styles                                    |
 | `prignano-theme` (npm)       | Colors, dark mode and header shared with prignano.ai        |
 

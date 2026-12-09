@@ -18,9 +18,10 @@ const posts = defineCollection({
         .array(z.string().regex(/^[a-z0-9-]+$/, "tags are lowercase words joined by hyphens, like azure-virtual-desktop"))
         .default([]),
       draft: z.boolean().default(false),
-      // Optional banner image, relative to the post: the post banner, home card and social card.
-      // Without it, the post gets line art and a generated card.
-      image: image().optional(),
+      // The post's art, relative to the post: the post banner, home card and
+      // social card. Every post needs one, made with ElevenLabs or another
+      // image generator.
+      image: image(),
     }),
 });
 
