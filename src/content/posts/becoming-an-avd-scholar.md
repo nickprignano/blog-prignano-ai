@@ -3,7 +3,10 @@ title: "Becoming an AVD Scholar"
 description: "avd-ops is now nine public repos and a question I want to answer properly. From here on I'm treating it as a research program, with PhD-level rigor."
 date: 2026-12-09
 tags: [avd-ops, research, euc]
+image: ./becoming-an-avd-scholar/banner.png
 ---
+
+![An open book drawn in glowing orange lines, its pages rising into a line chart of data points, between blue networks of desktops and servers](./becoming-an-avd-scholar/banner.png)
 
 avd-ops started as one landing zone repo. It's now a family of nine public repos, and somewhere along the way it stopped being a toolkit to me and turned into a question I want to answer properly.
 
