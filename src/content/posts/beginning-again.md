@@ -3,6 +3,7 @@ title: "Beginning Again, and Again, and Again..."
 description: "Twenty years after my last website in Microsoft FrontPage, I'm building again with Claude Code, in public, and learning to enjoy being a beginner."
 date: 2026-10-28
 tags: [vibe-coding, ai, euc]
+image: ./beginning-again/banner.png
 ---
 
 The last time I built a website, I built it in Microsoft FrontPage. It turned out to be the last time, and I didn't realize it yet.
