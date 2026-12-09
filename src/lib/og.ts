@@ -2,10 +2,11 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
-import { createScene, type Ctx, type StyleName } from "./art";
+import { createScene, type Ctx } from "./art";
 
-// Open Graph cards (1200x630) for link previews on LinkedIn and elsewhere:
-// a still of the post's line art with the title over it.
+// The site's Open Graph card (1200x630) for link previews of pages that
+// aren't posts: a still of the line art with the title over it. Posts use
+// their own image instead.
 
 const W = 1200;
 const H = 630;
@@ -15,11 +16,11 @@ const font = (weight: 400 | 700) =>
   readFile(require.resolve(`@fontsource/inter/files/inter-latin-${weight}-normal.woff`));
 let fonts: Promise<Buffer[]> | undefined;
 
-type Card = { title: string; subtitle?: string; tags?: string[]; seed: string; hue?: number; style?: StyleName };
+type Card = { title: string; subtitle?: string; tags?: string[]; seed: string; hue?: number };
 
-export async function renderCard({ title, subtitle, tags = [], seed, hue, style }: Card) {
+export async function renderCard({ title, subtitle, tags = [], seed, hue }: Card) {
   const [regular, bold] = await (fonts ??= Promise.all([font(400), font(700)]));
-  const art = `data:image/svg+xml;base64,${Buffer.from(artSvg(seed, hue ?? null, style ?? null)).toString("base64")}`;
+  const art = `data:image/svg+xml;base64,${Buffer.from(artSvg(seed, hue ?? null)).toString("base64")}`;
 
   const el = (type: string, style: Record<string, unknown>, children?: unknown) => ({
     type,
@@ -64,11 +65,11 @@ export async function renderCard({ title, subtitle, tags = [], seed, hue, style 
   return new Resvg(svg).render().asPng();
 }
 
-// A still of the post's line art, drawn as SVG through the same code as the
+// A still of the line art, drawn as SVG through the same code as the
 // animated art on the site.
-function artSvg(seed: string, hue: number | null, style: StyleName | null) {
+function artSvg(seed: string, hue: number | null) {
   const ctx = new SvgCtx();
-  createScene(ctx, W, H, seed, hue, style).step(0, { x: 0, y: 0, strength: 0 });
+  createScene(ctx, W, H, seed, hue, null).step(0, { x: 0, y: 0, strength: 0 });
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${ctx.defs.join("")}</defs>${ctx.body.join("")}</svg>`;
 }
 

@@ -26,7 +26,7 @@ export const SITE = {
 };
 
 // Color of a tag page's line art. Tags not listed here get a color picked
-// from the tag. Posts pick their own colors (see artFor in src/lib/posts.ts).
+// from the tag. Posts use their own image instead of line art.
 export const TAG_HUES: Record<string, number> = {
   "vibe-coding": 285,
   boundaries: 25,
