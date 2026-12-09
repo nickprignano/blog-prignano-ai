@@ -1,0 +1,140 @@
+---
+import { getCollection } from "astro:content";
+import { SITE } from "../site";
+import { formatDate } from "../lib/posts";
+
+// Published comments for a post, then the comment form. The form posts to
+// prignano.ai's Worker, which screens the comment and emails it to Nick;
+// nothing shows here until he adds it to src/content/comments/<post>.json.
+
+interface Props {
+  post: string;
+  title: string;
+}
+const { post, title } = Astro.props;
+const entry = (await getCollection("comments")).find((c) => c.id === post);
+const comments = entry?.data.comments ?? [];
+const paragraphs = (text: string) => text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+// Cloudflare's always-pass test key in `astro dev`, since the real key only works on prignano.ai hosts.
+const siteKey = import.meta.env.DEV ? "1x00000000000000000000AA" : SITE.turnstileSiteKey;
+---
+
+<section class="comments" aria-labelledby="comments-title">
+  <h2 id="comments-title">Comments</h2>
+  {
+    comments.length > 0 && (
+      <ol class="comment-list">
+        {comments.map((c) => (
+          <li class="comment">
+            <p class="comment-meta">
+              <strong>{c.name}</strong>
+              <time datetime={c.date.toISOString().slice(0, 10)}>{formatDate(c.date)}</time>
+            </p>
+            {paragraphs(c.comment).map((p) => <p>{p}</p>)}
+            {c.reply && (
+              <div class="comment-reply">
+                <p class="comment-meta">
+                  <strong>{SITE.author}</strong> replied
+                </p>
+                {paragraphs(c.reply).map((p) => <p>{p}</p>)}
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    )
+  }
+  {
+    siteKey && (
+      <form class="comment-form" data-endpoint={SITE.commentEndpoint} data-sitekey={siteKey}>
+        <h3>Leave a comment</h3>
+        <p class="comment-note">
+          Comments go to me by email first. I read every one, and I may publish yours here or reply to you
+          directly. Your email is optional, never shown, and only used if I write back.
+        </p>
+        <input type="hidden" name="post" value={post} />
+        <input type="hidden" name="title" value={title} />
+        <label>
+          <span>Name</span>
+          <input name="name" autocomplete="name" required maxlength="100" />
+        </label>
+        <label>
+          <span>Email <em>(optional)</em></span>
+          <input name="email" type="email" autocomplete="email" maxlength="254" />
+        </label>
+        <label>
+          <span>Comment</span>
+          <textarea name="comment" rows="6" required minlength="3" maxlength="3000"></textarea>
+        </label>
+        {/* Hidden from people and screen readers; bots fill it in. */}
+        <div class="comment-trap" aria-hidden="true">
+          <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+        </div>
+        <div class="comment-turnstile"></div>
+        <button type="submit">Send comment</button>
+        <p class="comment-status" role="status" aria-live="polite"></p>
+      </form>
+    )
+  }
+</section>
+
+<script>
+  type Turnstile = { render(el: HTMLElement, options: Record<string, unknown>): string; reset(id?: string): void };
+  const w = window as unknown as { turnstile?: Turnstile; onCommentTurnstileLoad?: () => void };
+
+  for (const form of document.querySelectorAll<HTMLFormElement>(".comment-form")) {
+    const loadedAt = Date.now();
+    const status = form.querySelector<HTMLElement>(".comment-status")!;
+    const button = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+    const box = form.querySelector<HTMLElement>(".comment-turnstile")!;
+    let widgetId: string | null = null;
+
+    // Turnstile loads only once someone starts a comment, so readers who
+    // don't comment load nothing from Cloudflare's challenge servers.
+    const loadTurnstile = () => {
+      const render = () => {
+        if (!w.turnstile || widgetId) return;
+        widgetId = w.turnstile.render(box, {
+          sitekey: form.dataset.sitekey,
+          action: "comment",
+          appearance: "interaction-only",
+          theme: "auto",
+        });
+      };
+      if (w.turnstile) return render();
+      w.onCommentTurnstileLoad = render;
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onCommentTurnstileLoad";
+      script.async = true;
+      document.head.appendChild(script);
+    };
+    form.addEventListener("focusin", loadTurnstile, { once: true });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      data.set("elapsed", String(Date.now() - loadedAt));
+      button.disabled = true;
+      status.textContent = "Sending…";
+      status.dataset.kind = "";
+      try {
+        const res = await fetch(form.dataset.endpoint!, { method: "POST", body: data });
+        const out = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (res.ok && out.ok) {
+          form.reset();
+          status.textContent = "Thanks! Your comment is on its way to me. It won't appear here unless I publish it.";
+          status.dataset.kind = "sent";
+        } else {
+          status.textContent = out.error ?? "Something went wrong. Please try again.";
+          status.dataset.kind = "error";
+        }
+      } catch {
+        status.textContent = "Couldn't reach the server. Please check your connection and try again.";
+        status.dataset.kind = "error";
+      }
+      button.disabled = false;
+      // Each Turnstile token works once.
+      if (widgetId) w.turnstile?.reset(widgetId);
+    });
+  }
+</script>

@@ -3,6 +3,7 @@ import type { GetStaticPaths } from "astro";
 import { render } from "astro:content";
 import { getImage } from "astro:assets";
 import Base from "../../layouts/Base.astro";
+import Comments from "../../components/Comments.astro";
 import { artFor, formatDate, getPosts, readingMinutes, type Post } from "../../lib/posts";
 
 export const getStaticPaths = (async () => {
@@ -53,6 +54,7 @@ const card = image
         </ul>
       )
     }
+    <Comments post={post.id} title={title} />
   </article>
   <script>
     // A copy button on every code block.

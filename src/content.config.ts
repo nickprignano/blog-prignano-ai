@@ -23,4 +23,24 @@ const posts = defineCollection({
     }),
 });
 
-export const collections = { posts };
+// Comments Nick chose to publish, one file per post:
+// src/content/comments/<post>.json. Nothing gets here automatically: each
+// comment is emailed to Nick (see the comment form in
+// src/components/Comments.astro), and the email has the entry to paste in.
+// Never add a commenter's email address here.
+const comments = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/comments" }),
+  schema: z.object({
+    comments: z.array(
+      z.object({
+        name: z.string().min(1),
+        date: z.coerce.date(),
+        comment: z.string().min(1),
+        // Nick's public answer, shown under the comment.
+        reply: z.string().min(1).optional(),
+      }).strict(),
+    ),
+  }),
+});
+
+export const collections = { posts, comments };
