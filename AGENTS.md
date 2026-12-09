@@ -24,6 +24,13 @@ Four rules after the community "Karpathy guidelines" (MIT), reworded for agents 
 - Before you start, name the check that proves the task is done (a failing test, the "Checks to
   run" below, an expected output), and don't call it done until it passes in front of you.
 
+## Publishing a post
+
+Follow "Add a post" in the README. Every new post gets an ElevenLabs banner image, generated in
+the same turn as the post's pull request, not after it's published. The image is the banner: set
+`image:` in the front matter and don't repeat it in the post body. The owner may need to download
+the generated file and attach it, if it can't be fetched from where you run.
+
 ## Checks to run
 
 ```bash
