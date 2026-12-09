@@ -5,7 +5,9 @@ import { formatDate } from "../lib/posts";
 
 // Published comments for a post, then the comment form. The form posts to
 // prignano.ai's Worker, which screens the comment and emails it to Nick;
-// nothing shows here until he adds it to src/content/comments/<post>.json.
+// nothing shows here until he approves it. Comments approved from the email
+// links are fetched from the Worker in the browser and added to the list;
+// ones added to src/content/comments/<post>.json are built into the page.
 
 interface Props {
   post: string;
@@ -21,29 +23,25 @@ const siteKey = import.meta.env.DEV ? "1x00000000000000000000AA" : SITE.turnstil
 
 <section class="comments" aria-labelledby="comments-title">
   <h2 id="comments-title">Comments</h2>
-  {
-    comments.length > 0 && (
-      <ol class="comment-list">
-        {comments.map((c) => (
-          <li class="comment">
+  <ol class="comment-list" hidden={comments.length === 0} data-endpoint={SITE.commentEndpoint} data-post={post} data-author={SITE.author}>
+    {comments.map((c) => (
+      <li class="comment">
+        <p class="comment-meta">
+          <strong>{c.name}</strong>
+          <time datetime={c.date.toISOString().slice(0, 10)}>{formatDate(c.date)}</time>
+        </p>
+        {paragraphs(c.comment).map((p) => <p>{p}</p>)}
+        {c.reply && (
+          <div class="comment-reply">
             <p class="comment-meta">
-              <strong>{c.name}</strong>
-              <time datetime={c.date.toISOString().slice(0, 10)}>{formatDate(c.date)}</time>
+              <strong>{SITE.author}</strong> replied
             </p>
-            {paragraphs(c.comment).map((p) => <p>{p}</p>)}
-            {c.reply && (
-              <div class="comment-reply">
-                <p class="comment-meta">
-                  <strong>{SITE.author}</strong> replied
-                </p>
-                {paragraphs(c.reply).map((p) => <p>{p}</p>)}
-              </div>
-            )}
-          </li>
-        ))}
-      </ol>
-    )
-  }
+            {paragraphs(c.reply).map((p) => <p>{p}</p>)}
+          </div>
+        )}
+      </li>
+    ))}
+  </ol>
   {
     siteKey && (
       <form class="comment-form" data-endpoint={SITE.commentEndpoint} data-sitekey={siteKey}>
@@ -81,6 +79,48 @@ const siteKey = import.meta.env.DEV ? "1x00000000000000000000AA" : SITE.turnstil
 <script>
   type Turnstile = { render(el: HTMLElement, options: Record<string, unknown>): string; reset(id?: string): void };
   const w = window as unknown as { turnstile?: Turnstile; onCommentTurnstileLoad?: () => void };
+
+  type Published = { name: string; date: string; comment: string; reply?: string };
+
+  // Builds the same markup as the server-rendered list, with textContent only.
+  const el = (tag: string, cls = "", text = "") => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  };
+  const paragraphs = (parent: HTMLElement, text: string) => {
+    for (const p of text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)) parent.append(el("p", "", p));
+  };
+  const meta = (name: string, after: Node) => {
+    const line = el("p", "comment-meta");
+    line.append(el("strong", "", name), after);
+    return line;
+  };
+
+  for (const list of document.querySelectorAll<HTMLOListElement>(".comment-list")) {
+    const { endpoint, post, author } = list.dataset;
+    fetch(`${endpoint}?post=${encodeURIComponent(post!)}`)
+      .then((res) => (res.ok ? res.json() : { comments: [] }))
+      .then((out: { comments?: Published[] }) => {
+        for (const c of out.comments ?? []) {
+          const item = el("li", "comment");
+          const time = el("time", "", new Date(`${c.date}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }));
+          time.setAttribute("datetime", c.date);
+          item.append(meta(c.name, time));
+          paragraphs(item, c.comment);
+          if (c.reply) {
+            const reply = el("div", "comment-reply");
+            reply.append(meta(author!, document.createTextNode(" replied")));
+            paragraphs(reply, c.reply);
+            item.append(reply);
+          }
+          list.append(item);
+          list.hidden = false;
+        }
+      })
+      .catch(() => {});
+  }
 
   for (const form of document.querySelectorAll<HTMLFormElement>(".comment-form")) {
     const loadedAt = Date.now();

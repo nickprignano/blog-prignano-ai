@@ -13,7 +13,7 @@ export const SITE = {
   pageSize: 10,
   // The comment form under each post posts here (prignano.ai's Worker), which
   // screens each comment and emails it to Nick. Nothing is published until he
-  // adds it to src/content/comments/<post>.json.
+  // approves it; GET <endpoint>?post=<post> lists the approved ones.
   commentEndpoint: "https://prignano.ai/api/comment",
   // Cloudflare Turnstile site key, shared with the prignano.ai contact form.
   // Public. Empty hides the comment form.
