@@ -17,7 +17,7 @@
     "@fontsource/inter": "^5.3.0",
     "@resvg/resvg-js": "^2.6.2",
     "astro": "^7.4.0",
-    "prignano-theme": "https://codeload.github.com/nickprignano/prignano-theme/tar.gz/88f6b4e463b3d8216e85cb8759bf8024d207b28c",
+    "prignano-theme": "https://codeload.github.com/nickprignano/prignano-theme/tar.gz/9a1751f0de4e9bae82a214da375f4f30b826938d",
     "satori": "^0.62.0"
   },
   "devDependencies": {
